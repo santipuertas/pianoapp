@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Piano en casa</title>
+<meta name="claude:search" content="App para aprender piano: la partitura avanza arriba, las notas caen sobre un teclado y la app espera a que toques la correcta. Se toca en pantalla, con el teclado de la compu, con un piano MIDI o con micrófono. Trae piezas clásicas, importa ABC y MIDI, y en modo libre escribe la partitura de lo que tocás. Laca negra, fieltro rojo y papel blanco. Parecida a Synthesia o Simply Piano.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16110f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <button id="openLib" class="song" aria-haspopup="dialog"><b id="title">Piano en casa</b><span id="by"></span></button>
+  <button id="openInput" class="chip" aria-haspopup="dialog"><i id="level"></i><span id="inputLabel">Conectar</span></button>
+  <button id="openSet" class="icon" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+
+<nav aria-label="Controles">
+  <div class="seg" id="modes" role="group" aria-label="Modo">
+    <button data-mode="wait">Practicar</button><button data-mode="tempo">A tempo</button><button data-mode="listen">Escuchar</button><button data-mode="free">Libre</button>
+  </div>
+  <div class="row">
+    <button id="play" class="play" aria-label="Empezar"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4.5v15l12-7.5z"/></svg></button>
+    <button id="restart" class="icon" aria-label="Volver al principio"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5.5v13L9 12z"/></svg></button>
+    <select id="hands" aria-label="Qué mano tocás"><option value="R">Derecha</option><option value="L">Izquierda</option><option value="RL">Ambas</option></select>
+    <label class="speed"><output id="speedOut">70 %</output><input id="speed" type="range" min="30" max="150" step="5" value="70" aria-label="Velocidad"></label>
+    <button id="openScore" class="chip score" aria-label="Ver la partitura completa"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 11h7M9 14h7M9 17h7"/></svg><span>Partitura</span></button>
+  </div>
+  <div class="row free">
+    <button id="clear" class="chip">Borrar</button>
+    <label class="speed"><output id="bpmOut">90 bpm</output><input id="bpm" type="range" min="50" max="160" step="2" value="90" aria-label="Pulso"></label>
+    <button id="save" class="chip primary">Guardar pieza</button>
+  </div>
+</nav>
+
+<section id="strip" aria-label="Partitura"><div id="paper"></div><i id="head"></i><p id="hint"></p></section>
+<input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición en la pieza">
+<main id="lane"><canvas id="fall"></canvas><p id="msg" role="status"></p></main>
+<section id="keys" aria-label="Teclado de piano"></section>
+
+<dialog id="lib" aria-labelledby="libT">
+  <form method="dialog"><h2 id="libT">Piezas</h2><button class="icon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <ul id="songs"></ul>
+  <h3>Agregar una pieza</h3>
+  <p>Subí un archivo MIDI (.mid) o ABC (.abc), o pegá texto en notación ABC.</p>
+  <label class="chip file">Elegir archivo<input id="file" type="file" accept=".mid,.midi,.abc,.txt"></label>
+  <textarea id="abc" rows="4" aria-label="Texto ABC" placeholder="X:1&#10;T:Mi canción&#10;M:4/4&#10;K:C&#10;C D E F | G4 |]"></textarea>
+  <button id="addAbc" class="chip primary">Agregar texto</button>
+  <p id="libErr" class="err" role="alert"></p>
+</dialog>
+
+<dialog id="inp" aria-labelledby="inpT">
+  <form method="dialog"><h2 id="inpT">Conectar piano</h2><button class="icon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <article><h3>Piano acústico, con el micrófono</h3>
+    <p>Apoyá el celular o la compu cerca del piano. Las notas sueltas se reconocen bien; los acordes y los graves, de forma aproximada. Mientras escucha, la app no hace sonidos.</p>
+    <button id="micBtn" class="chip primary">Usar micrófono</button><p id="micErr" class="err" role="alert"></p></article>
+  <article><h3>Piano digital, con cable USB o Bluetooth</h3>
+    <p>Es lo más exacto, incluso con acordes. Funciona en Chrome o Edge, en compu y en Android.</p>
+    <button id="midiBtn" class="chip primary">Buscar teclado MIDI</button><p id="midiErr" class="err" role="alert"></p></article>
+  <article><h3>Sin piano</h3>
+    <p>Tocá las teclas de la pantalla. En la compu también sirven las letras: A S D F G H J K son las blancas, W E T Y U las negras, y Z / X cambian de octava. La barra espaciadora empieza y pausa.</p></article>
+</dialog>
+
+<dialog id="set" aria-labelledby="setT">
+  <form method="dialog"><h2 id="setT">Ajustes</h2><button class="icon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <label>Nombres de las notas<select id="names"><option value="la">Do Re Mi</option><option value="en">C D E</option><option value="none">Sin nombres</option></select></label>
+  <label>Metrónomo<input id="metro" type="checkbox"></label>
+  <label>Que la app toque la otra mano<input id="accomp" type="checkbox"></label>
+  <label>Volumen<input id="vol" type="range" min="0" max="100"></label>
+  <label>Repetir un tramo<input id="loop" type="checkbox"></label>
+  <div id="loopBox"><label>Desde el compás<input id="loopA" type="number" min="1" inputmode="numeric"></label><label>Hasta el compás<input id="loopB" type="number" min="1" inputmode="numeric"></label></div>
+</dialog>
+
+<dialog id="full" aria-labelledby="fullT">
+  <form method="dialog"><h2 id="fullT">Partitura</h2><button class="icon" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+  <div class="acts"><button id="copyAbc" class="chip">Copiar ABC</button><button id="print" class="chip">Imprimir</button></div>
+  <div id="sheet"></div>
+</dialog>
+
+<script src="vendor/abcjs-basic-min.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/music.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

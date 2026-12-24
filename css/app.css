@@ -1,0 +1,101 @@
+/* Laca negra, fieltro rojo, papel blanco. Una sola paleta para ambos temas. */
+:root{color-scheme:dark;--lacquer:#16110f;--edge:#2b2320;--line:#46393a;--felt:#5c0f1c;--felt-hi:#a3182c;--ink:#fbf6f1;--soft:#cdbfb8;--right:#ffd9a0;--left:#8fd6e8;--ok:#7fe0a0;--bad:#ff8b7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template:auto auto auto auto minmax(90px,1fr) auto/minmax(0,1fr);background:var(--lacquer);color:var(--ink);font:500 15px/1.4 "Instrument Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:0;background:none;cursor:pointer;border-radius:8px}
+:focus-visible{outline:3px solid var(--right);outline-offset:2px}
+button svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+p{margin:0}
+
+header{display:flex;align-items:center;gap:6px;padding:8px 10px 2px 14px}
+.song{flex:1;text-align:start;padding:0;overflow:hidden}
+.song b,.song span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song b{font:600 21px/1.2 "Bodoni Moda",Didot,Georgia,serif}
+.song b::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 4px 9px;border:solid var(--soft);border-width:0 2px 2px 0;rotate:45deg}
+.song span{color:var(--soft);font-size:13px}
+.icon{flex:none;width:44px;display:grid;place-items:center}.icon svg{width:24px}
+.chip{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;background:var(--edge);white-space:nowrap}
+.chip:hover,.icon:hover{background:var(--line)}
+.primary{background:var(--felt-hi)}.primary:hover{background:#bd2138}
+#level{display:none;width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.live #level{display:block}
+
+nav{display:grid;gap:6px;padding:4px 10px 8px 14px}
+.seg{display:flex;background:var(--edge);border-radius:9px}
+.seg button{flex:1;padding:0 8px;color:var(--soft);white-space:nowrap}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--lacquer)}
+.row{display:flex;align-items:center;gap:6px}
+.row.free{display:none}.is-free .row{display:none}.is-free .row.free{display:flex}
+.play{flex:none;width:52px;height:44px;display:grid;place-items:center;background:var(--felt-hi)}
+.play svg{width:24px;fill:currentColor;stroke:none}
+select{background:var(--edge);padding:0 8px;font-size:16px;max-width:100%}
+#hands{flex:none;font-size:15px}
+.score svg{width:22px}.score span{display:none}.acts{display:flex;gap:8px}
+.speed{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.speed output{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:36px;margin:0;accent-color:var(--right);background:none}
+
+#strip{position:relative;height:clamp(104px,21vh,190px);background:#fff;color:#17120f;overflow:hidden;touch-action:pan-y}
+#paper{position:absolute;inset:0 auto auto 0;transform-origin:0 0;will-change:transform}
+#head{position:absolute;z-index:0;inset-block:0;left:calc(26% - 12px);width:24px;background:#f6c9cf}
+#paper{z-index:1}
+#hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px 24px;color:#4d4340;pointer-events:none}
+#hint:empty{display:none}
+#paper .hit{color:#0c7a3d}#paper .miss{color:#c22a1c}
+#paper .hit,#paper .miss{fill:currentColor}
+#seek{height:22px;min-height:22px;padding:0 10px;background:var(--felt);display:block}
+.is-free #seek{display:none}
+
+#lane{grid-row:5;position:relative;background:linear-gradient(#5c0f1c,#430a14)}
+#fall{position:absolute;inset:0;width:100%;height:100%}
+#msg{position:absolute;inset:12px 12px auto;margin:auto;width:fit-content;max-width:calc(100% - 24px);padding:9px 16px;border-radius:9px;background:var(--lacquer);text-align:center}
+#msg:empty{display:none}
+
+#keys{grid-row:6;position:relative;height:clamp(104px,23vh,210px);background:#0a0706;border-top:5px solid var(--felt-hi);touch-action:none;user-select:none;-webkit-user-select:none;padding-bottom:env(safe-area-inset-bottom)}
+.k{position:absolute;top:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;pointer-events:none}
+.w{height:100%;background:linear-gradient(#e9e3dc,#fff 12%,#fff 88%,#d8d0c8);border:solid #0a0706;border-width:0 1px;border-radius:0 0 6px 6px;color:#5a4e49;padding-bottom:8px}
+.b{height:61%;z-index:1;background:linear-gradient(#2a2321,#3b3230 80%,#120d0b 81%);border-radius:0 0 4px 4px}
+.k.next{background:linear-gradient(#fff,var(--c) 45%)}.b.next{background:linear-gradient(#2a2321,var(--c) 60%)}
+.k.on{background:var(--c,var(--right))}.k.ok{background:var(--ok)}.k.bad{background:var(--bad)}
+.k.next,.k.on,.k.ok,.k.bad{color:#17120f}
+
+dialog{width:min(620px,100%);max-width:100%;max-height:88%;margin:auto auto 0;padding:0 18px 22px;border:0;border-radius:16px 16px 0 0;background:#211a18;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0009}
+dialog form{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;margin:0 -18px;padding:12px 10px 8px 18px;background:inherit}
+h2{flex:1;margin:0;font:600 26px/1.1 "Bodoni Moda",Didot,Georgia,serif}
+h3{margin:18px 0 4px;font-size:16px;font-weight:600}
+dialog p{color:var(--soft);margin-bottom:10px}
+dialog .err{color:var(--bad);margin:8px 0 0}.err:empty{display:none}
+#songs{list-style:none;margin:0;padding:0}
+#songs li{display:flex;border-bottom:1px solid var(--line)}
+#songs button.pick{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;padding:9px 4px;border-radius:0}
+#songs small{display:block;color:var(--soft);font-size:13px}
+#songs .lv{flex:none;font-size:13px;color:var(--right)}
+#songs [aria-current=true] b{color:var(--right)}
+textarea{display:block;width:100%;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--lacquer);font:16px/1.4 ui-monospace,Menlo,monospace}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file:focus-within{outline:3px solid var(--right)}
+#set label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border-bottom:1px solid var(--line)}
+#set input[type=range]{width:46%}#set input[type=checkbox]{width:24px;height:24px;accent-color:var(--felt-hi)}
+#set input[type=number]{width:84px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--lacquer);font-size:16px}
+#full{width:min(1000px,100%);background:#fff;color:#17120f}
+#full .chip{background:#eee7e1}#full .icon:hover{background:#eee7e1}
+#sheet{overflow-x:auto}
+
+@media(min-width:760px){
+  nav{grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+  .seg button{padding:0 16px}.speed{max-width:260px}.score,#save{margin-inline-start:auto}.score span{display:inline}
+  dialog{margin:auto;border-radius:16px}
+}
+/* Celular apaisado: todo en una franja */
+@media(max-height:480px){
+  header{padding-top:2px}.song span{display:none}.song b{font-size:18px}
+  nav{padding-block:0 4px}
+  #strip{height:92px}#keys{height:100px}body{grid-template-rows:auto auto auto auto minmax(60px,1fr) auto}
+  #seek{height:14px;min-height:14px}
+}
+@media print{body{display:block;overflow:visible;background:#fff}body>*:not(#full){display:none}#full{position:static;max-height:none;overflow:visible}#full form,.acts{display:none}}
+@media(max-width:380px){.row{gap:3px}.play{width:46px}.icon{width:40px}.row .chip{padding:0 10px}}
