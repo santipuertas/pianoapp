@@ -400,7 +400,7 @@
     $('micErr').textContent = '';
     if (Input.mic.active) { Input.mic.stop(); for (const m of [...down.keys()]) noteOff(m); return label(); }
     try { await Input.mic.start(m => noteOn(m, .7, 'mic'), noteOff); Sound.silence(); $('inp').close(); say('Escuchando tu piano', 3000); }
-    catch (e) { $('micErr').textContent = e.name === 'NotFoundError' ? 'No encontré un micrófono en este dispositivo.' : 'No hay permiso para el micrófono. La app de Claude en el celular no lo permite: abrí este enlace en el navegador y aceptá el permiso.'; }
+    catch (e) { $('micErr').textContent = e.name === 'NotFoundError' ? 'No encontré un micrófono en este dispositivo.' : 'No hay permiso para el micrófono. Activalo en los ajustes del navegador para este sitio y probá de nuevo.'; }
     label();
   };
   $('midiBtn').onclick = async () => {
